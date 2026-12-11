@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pocket Ledger</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background-color: #FFF5F8;
+        background-image:
+          radial-gradient(#FCE7F3 2.5px, transparent 2.5px),
+          radial-gradient(#FCE7F3 2.5px, #FFF5F8 2.5px);
+        background-size: 28px 28px;
+        background-position: 0 0, 14px 14px;
+        color: #4A153B;
+        font:
+          16px/1.5 "ui-rounded",
+          "SF Pro Rounded",
+          "Quicksand",
+          "Nunito",
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      .top {
+        position: relative;
+        z-index: 1;
+        background: #4A153B;
+        color: #FFFFFF;
+        border-bottom: 3px solid #F9A8D4;
+      }
+      .top-inner {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .top-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .brand-icon {
+        font-size: 20px;
+        line-height: 1;
+      }
+      .greeting-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        background: rgba(255, 245, 248, 0.14);
+        border: 1px solid rgba(249, 168, 212, 0.5);
+        font-size: 13px;
+        font-weight: 600;
+        color: #FFF5F8;
+      }
+      .greeting-pill[hidden] {
+        display: none;
+      }
+      .btn-change-name {
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(251, 207, 232, 0.6);
+        border-radius: 9999px;
+        color: #FFFFFF;
+        padding: 2px 9px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+      .btn-change-name:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .lang-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 9999px;
+        background: rgba(255, 245, 248, 0.14);
+        border: 1.5px solid #F9A8D4;
+      }
+      .lang-btn {
+        border: 0;
+        border-radius: 9999px;
+        background: transparent;
+        color: #FCE7F3;
+        padding: 5px 11px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .lang-btn:hover {
+        background: rgba(255, 245, 248, 0.18);
+      }
+      .lang-btn.is-active {
+        background: #FFF5F8;
+        color: #4A153B;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      }
+      .sticker-sea {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+        user-select: none;
+      }
+      .sticker {
+        position: absolute;
+        left: 0;
+        font-size: var(--size, 26px);
+        opacity: var(--opacity, 0.34);
+        filter: drop-shadow(0 4px 10px rgba(219, 39, 119, 0.14));
+        will-change: transform;
+        animation: var(--swim, swim-ltr) var(--dur, 24s) ease-in-out var(--delay, 0s) infinite;
+      }
+      @keyframes swim-ltr {
+        0% {
+          transform: translate3d(-10vw, 0, 0) rotate(-6deg);
+        }
+        25% {
+          transform: translate3d(25vw, -16px, 0) rotate(5deg);
+        }
+        50% {
+          transform: translate3d(102vw, 10px, 0) rotate(-4deg);
+        }
+        75% {
+          transform: translate3d(45vw, 18px, 0) rotate(6deg);
+        }
+        100% {
+          transform: translate3d(-10vw, 0, 0) rotate(-6deg);
+        }
+      }
+      @keyframes swim-rtl {
+        0% {
+          transform: translate3d(104vw, 0, 0) rotate(6deg);
+        }
+        25% {
+          transform: translate3d(62vw, 16px, 0) rotate(-5deg);
+        }
+        50% {
+          transform: translate3d(-12vw, -12px, 0) rotate(4deg);
+        }
+        75% {
+          transform: translate3d(38vw, -18px, 0) rotate(-6deg);
+        }
+        100% {
+          transform: translate3d(104vw, 0, 0) rotate(6deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sticker {
+          animation: none;
+          transform: translate3d(var(--rest-x, 12vw), 0, 0);
+        }
+      }
+      .shell {
+        position: relative;
+        z-index: 1;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 26px 20px 44px;
+      }
+      .intro {
+        margin: 0 0 22px;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 32px);
+        line-height: 1.18;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+        color: #4A153B;
+      }
+      h1 br {
+        display: none;
+      }
+      .intro-text {
+        margin: 0;
+        color: #831843;
+        font-size: 16px;
+      }
+      .layout {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .card,
+      .recent,
+      .welcome-card,
+      .budget-card {
+        background: #FFFFFF;
+        border: 2px solid #FBCFE8;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: 0 10px 25px -5px rgba(219, 39, 119, 0.08);
+      }
+      .welcome-card {
+        background: linear-gradient(135deg, #FFFFFF 0%, #FFF5F8 100%);
+        padding: 20px 24px;
+      }
+      .welcome-card[hidden] {
+        display: none;
+      }
+      .welcome-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-top: 12px;
+      }
+      .welcome-row input {
+        flex: 1 1 200px;
+      }
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #FCE7F3;
+        border: 2px solid #F9A8D4;
+        border-radius: 9999px;
+        color: #4A153B;
+        padding: 10px 18px;
+        min-height: 44px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+      }
+      .btn-secondary:hover {
+        background: #FBCFE8;
+        border-color: #DB2777;
+      }
+      .btn-soft-sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #FFF5F8;
+        border: 1.5px solid #FBCFE8;
+        border-radius: 9999px;
+        color: #831843;
+        padding: 5px 12px;
+        min-height: 32px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+      }
+      .btn-soft-sm:hover,
+      .btn-soft-sm.is-active {
+        background: #FCE7F3;
+        border-color: #DB2777;
+      }
+      h2 {
+        font-size: 21px;
+        line-height: 1.25;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin: 0 0 4px;
+        color: #4A153B;
+      }
+      .card-heading p,
+      .welcome-card p {
+        color: #831843;
+        font-size: 15px;
+        margin: 0 0 18px;
+      }
+      .welcome-card p {
+        margin-bottom: 0;
+      }
+      .form-group {
+        margin: 0 0 18px;
+      }
+      .form-group--error {
+        border-left: 4px solid #BE123C;
+        padding-left: 14px;
+      }
+      label {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 6px;
+        color: #4A153B;
+      }
+      .amount-wrap {
+        display: flex;
+        align-items: stretch;
+      }
+      .amount-suffix {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 15px;
+        background: #FFF5F8;
+        border: 2px solid #F9A8D4;
+        border-left: 0;
+        border-radius: 0 14px 14px 0;
+        color: #831843;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+      }
+      input,
+      select {
+        width: 100%;
+        font: inherit;
+        padding: 10px 14px;
+        min-height: 46px;
+        border: 2px solid #F9A8D4;
+        border-radius: 14px;
+        background: #FFFFFF;
+        color: #4A153B;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      input::placeholder {
+        color: #9D4C74;
+        opacity: 0.75;
+      }
+      .amount-wrap input {
+        flex: 1;
+        min-width: 0;
+        border-radius: 14px 0 0 14px;
+      }
+      .form-group--error .amount-wrap input,
+      .form-group--error .amount-suffix {
+        border-color: #BE123C;
+      }
+      .error-message {
+        display: inline-block;
+        margin: 10px 0 0;
+        padding: 8px 14px;
+        border-radius: 9999px;
+        background: #FFE4E6;
+        border: 1px solid #FECDD3;
+        color: #BE123C;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+      .error-message[hidden] {
+        display: none;
+      }
+      .category-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .category-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        min-height: 34px;
+        border-radius: 9999px;
+        border: 1.5px solid #FBCFE8;
+        background: #FFF5F8;
+        color: #4A153B;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.12s ease;
+      }
+      .category-pill:hover {
+        background: #FCE7F3;
+        border-color: #F472B6;
+        transform: translateY(-1px);
+      }
+      .category-pill.is-active {
+        background: #FCE7F3;
+        border-color: #DB2777;
+        color: #831843;
+        font-weight: 700;
+        box-shadow: 0 2px 6px rgba(219, 39, 119, 0.15);
+      }
+      .form-actions {
+        margin-top: 22px;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #EC4899 0%, #DB2777 100%);
+        border: 2px solid transparent;
+        border-radius: 9999px;
+        box-shadow: 0 6px 16px -4px rgba(219, 39, 119, 0.35);
+        color: #FFFFFF;
+        padding: 12px 26px;
+        min-height: 48px;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #DB2777 0%, #BE185D 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -4px rgba(190, 24, 93, 0.42);
+      }
+      .btn-primary:active {
+        background: #BE185D;
+        transform: translateY(0);
+        box-shadow: 0 3px 8px -2px rgba(190, 24, 93, 0.35);
+      }
+      .status-message {
+        display: inline-block;
+        margin: 14px 0 0;
+        padding: 8px 16px;
+        border-radius: 9999px;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+      .status-message:empty {
+        display: none;
+      }
+      .success {
+        color: #065F46;
+        background: #ECFDF5;
+        border: 1px solid #A7F3D0;
+      }
+      .budget-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .mascot-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .mascot-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        background: #FFF5F8;
+        border: 2px solid #FBCFE8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+      .mascot-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #831843;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .mascot-mood {
+        font-size: 16px;
+        font-weight: 700;
+        color: #4A153B;
+      }
+      .limit-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .limit-display {
+        font-size: 15px;
+        font-weight: 700;
+        color: #4A153B;
+      }
+      .limit-edit-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .limit-edit-row[hidden] {
+        display: none;
+      }
+      .limit-edit-row input {
+        width: 170px;
+        min-height: 40px;
+        padding: 7px 12px;
+      }
+      .progress-track {
+        margin-top: 14px;
+        height: 14px;
+        border-radius: 9999px;
+        background: #FCE7F3;
+        border: 1px solid #FBCFE8;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #F472B6 0%, #DB2777 100%);
+        transition:
+          width 0.25s ease,
+          background 0.25s ease;
+      }
+      .progress-fill.is-warn {
+        background: linear-gradient(90deg, #F59E0B 0%, #EC4899 100%);
+      }
+      .progress-fill.is-over {
+        background: linear-gradient(90deg, #E11D48 0%, #BE123C 100%);
+      }
+      .budget-stats {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #831843;
+      }
+      .budget-stats strong {
+        color: #4A153B;
+        font-variant-numeric: tabular-nums;
+      }
+      .recent-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .filter-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .filter-controls input[type="date"] {
+        width: auto;
+        min-height: 36px;
+        padding: 5px 10px;
+        font-size: 13px;
+        border-radius: 9999px;
+      }
+      ul {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 0;
+      }
+      .entry {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        border-top: 1px solid #FCE7F3;
+      }
+      .entry:last-child {
+        border-bottom: 1px solid #FCE7F3;
+      }
+      .entry-main {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .entry-label {
+        color: #4A153B;
+        font-weight: 600;
+      }
+      .entry-time {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        background: #FFF5F8;
+        border: 1px solid #FBCFE8;
+        color: #831843;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .entry-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .entry strong {
+        color: #831843;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .delete-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9999px;
+        border: 1.5px solid #FBCFE8;
+        background: #FFF5F8;
+        color: #9D174D;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .delete-btn:hover {
+        background: #FFE4E6;
+        border-color: #BE123C;
+        color: #BE123C;
+      }
+      .summary-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: #FFF5F8;
+        border: 1.5px solid #FBCFE8;
+      }
+      .summary-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .summary-label {
+        font-size: 14px;
+        font-weight: 700;
+        color: #4A153B;
+      }
+      .count-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        background: #FCE7F3;
+        border: 1px solid #F9A8D4;
+        color: #831843;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .summary-total {
+        font-size: 17px;
+        font-weight: 700;
+        color: #4A153B;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      #empty {
+        margin: 12px 0 0;
+        color: #831843;
+        font-size: 15px;
+      }
+      #empty[hidden] {
+        display: none;
+      }
+      .note {
+        font-size: 13px;
+        color: #831843;
+        opacity: 0.85;
+        margin: 14px 0 0;
+      }
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #F472B6;
+        outline-offset: 2px;
+        border-color: #DB2777;
+      }
+      .category-pill:focus-visible,
+      .btn-secondary:focus-visible,
+      .btn-soft-sm:focus-visible,
+      .delete-btn:focus-visible {
+        outline: 3px solid #F472B6;
+        outline-offset: 2px;
+      }
+      .lang-btn:focus-visible,
+      .btn-change-name:focus-visible {
+        outline: 2px solid #FBCFE8;
+        outline-offset: 2px;
+      }
+      .btn-primary:focus-visible {
+        outline: 3px solid #4A153B;
+        outline-offset: 3px;
+        box-shadow: 0 0 0 2px #FFFFFF;
+      }
+      @media (max-width: 640px) {
+        .shell {
+          padding: 20px 16px 36px;
+        }
+        .card,
+        .recent,
+        .welcome-card,
+        .budget-card {
+          padding: 20px 16px;
+          border-radius: 20px;
+        }
+        .btn-primary {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sticker-sea" aria-hidden="true">
+      <span class="sticker" style="top: 9%; --size: 26px; --opacity: 0.34; --swim: swim-ltr; --dur: 24s; --delay: -4s; --rest-x: 8vw;">🎀</span>
+      <span class="sticker" style="top: 16%; --size: 22px; --opacity: 0.32; --swim: swim-rtl; --dur: 29s; --delay: -11s; --rest-x: 84vw;">✨</span>
+      <span class="sticker" style="top: 26%; --size: 30px; --opacity: 0.30; --swim: swim-ltr; --dur: 33s; --delay: -18s; --rest-x: 15vw;">☁️</span>
+      <span class="sticker" style="top: 37%; --size: 24px; --opacity: 0.36; --swim: swim-rtl; --dur: 21s; --delay: -7s; --rest-x: 88vw;">🌸</span>
+      <span class="sticker" style="top: 48%; --size: 24px; --opacity: 0.30; --swim: swim-ltr; --dur: 27s; --delay: -15s; --rest-x: 6vw;">🪙</span>
+      <span class="sticker" style="top: 59%; --size: 26px; --opacity: 0.35; --swim: swim-rtl; --dur: 25s; --delay: -3s; --rest-x: 82vw;">🎀</span>
+      <span class="sticker" style="top: 68%; --size: 22px; --opacity: 0.32; --swim: swim-ltr; --dur: 19s; --delay: -9s; --rest-x: 10vw;">✨</span>
+      <span class="sticker" style="top: 78%; --size: 28px; --opacity: 0.28; --swim: swim-rtl; --dur: 31s; --delay: -20s; --rest-x: 85vw;">☁️</span>
+      <span class="sticker" style="top: 86%; --size: 24px; --opacity: 0.34; --swim: swim-ltr; --dur: 22s; --delay: -12s; --rest-x: 14vw;">🌸</span>
+      <span class="sticker" style="top: 91%; --size: 22px; --opacity: 0.30; --swim: swim-rtl; --dur: 26s; --delay: -6s; --rest-x: 78vw;">🪙</span>
+    </div>
+    <header class="top">
+      <div class="top-inner">
+        <div class="top-left">
+          <div class="brand">
+            <span class="brand-icon" aria-hidden="true">🎀</span>
+            <span data-text="brand"></span>
+          </div>
+          <div id="greeting-pill" class="greeting-pill" hidden>
+            <span id="greeting-text"></span>
+            <button
+              type="button"
+              id="change-name-btn"
+              class="btn-change-name"
+              data-text="changeName"
+            ></button>
+          </div>
+        </div>
+        <div id="lang-switcher" class="lang-switcher" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="uz">O‘Z</button>
+          <button type="button" class="lang-btn" data-lang="ru">РУ</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="intro">
+        <h1 data-title></h1>
+        <p class="intro-text" data-text="intro"></p>
+      </section>
+      <div class="layout">
+        <section id="welcome-card" class="welcome-card" hidden>
+          <h2 data-text="welcomeTitle"></h2>
+          <p data-text="welcomeHint"></p>
+          <div class="welcome-row">
+            <input id="name-input" type="text" autocomplete="given-name" />
+            <button type="button" id="save-name-btn" class="btn-secondary" data-text="saveName"></button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-heading">
+            <h2 data-text="form"></h2>
+            <p data-text="hint"></p>
+          </div>
+          <form id="expense-form" novalidate>
+            <div class="form-group" id="amount-group">
+              <label for="amount" data-text="amount"></label>
+              <div class="amount-wrap">
+                <input
+                  id="amount"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="25 000"
+                  aria-describedby="amount-error"
+                />
+                <span class="amount-suffix" data-text="currency"></span>
+              </div>
+              <p id="amount-error" class="error-message" role="alert" hidden></p>
+            </div>
+            <div class="form-group">
+              <label for="category" data-text="category"></label>
+              <select id="category">
+                <option value="Transport" data-text="transport"></option>
+                <option value="Food" data-text="food"></option>
+                <option value="Shopping" data-text="shopping"></option>
+                <option value="Bills & Utilities" data-text="bills"></option>
+                <option value="Entertainment" data-text="entertainment"></option>
+                <option value="Health & Self-Care" data-text="health"></option>
+                <option value="Study & Books" data-text="study"></option>
+                <option value="Other" data-text="other"></option>
+              </select>
+              <div id="category-pills" class="category-pills" role="group"></div>
+            </div>
+            <div class="form-group">
+              <label for="expense-date" data-text="dateLabel"></label>
+              <input id="expense-date" type="date" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">
+                <span data-text="add"></span>
+              </button>
+            </div>
+            <p id="status" class="status-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="budget-card" aria-live="polite">
+          <div class="budget-header">
+            <div class="mascot-row">
+              <div id="mascot-avatar" class="mascot-avatar" aria-hidden="true">👑</div>
+              <div>
+                <div class="mascot-title" data-text="dailyLimit"></div>
+                <div id="mascot-mood" class="mascot-mood"></div>
+              </div>
+            </div>
+            <div class="limit-controls">
+              <span id="limit-display" class="limit-display"></span>
+              <button type="button" id="edit-limit-btn" class="btn-soft-sm" data-text="editLimit"></button>
+            </div>
+          </div>
+          <div id="limit-edit-row" class="limit-edit-row" hidden>
+            <input id="limit-input" type="text" inputmode="numeric" autocomplete="off" />
+            <button type="button" id="save-limit-btn" class="btn-secondary" data-text="saveLimit"></button>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="budget-progress">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="budget-stats">
+            <span><span data-text="spentLabel"></span>: <strong id="today-spent"></strong></span>
+            <span><span data-text="remainingLabel"></span>: <strong id="today-remaining"></strong></span>
+          </div>
+        </section>
+        <section class="recent">
+          <div class="recent-head">
+            <h2 data-text="recent"></h2>
+            <div class="filter-controls">
+              <input id="filter-date" type="date" />
+              <button type="button" id="filter-today-btn" class="btn-soft-sm" data-text="todayBtn"></button>
+              <button type="button" id="filter-all-btn" class="btn-soft-sm is-active" data-text="allDatesBtn"></button>
+            </div>
+          </div>
+          <p id="empty" data-text="empty"></p>
+          <ul id="entries" aria-label="Expenses"></ul>
+          <div class="summary-bar">
+            <div class="summary-left">
+              <span class="summary-label" data-text="totalLabel"></span>
+              <span id="entry-count" class="count-badge"></span>
+            </div>
+            <strong id="total-amount" class="summary-total"></strong>
+          </div>
+          <p class="note" data-text="note"></p>
+        </section>
+      </div>
+    </main>
+    <script>
+      const STORAGE_KEYS = {
+        lang: "pocketLedger_lang",
+        name: "pocketLedger_name",
+        limit: "pocketLedger_limit",
+        entries: "pocketLedger_entries",
+      };
+      const storage = {
+        get(key) {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        },
+        set(key, val) {
+          try {
+            localStorage.setItem(key, val);
+          } catch {}
+        },
+      };
+      const copy = {
+        en: {
+          brand: "Pocket Ledger",
+          title: "Make room for <br>what matters.",
+          intro: "A simple place to notice where your money goes.",
+          welcomeTitle: "Let's get acquainted! 🎀",
+          welcomeHint: "Add your name so Pocket Ledger can greet you.",
+          namePlaceholder: "Your name",
+          saveName: "Save name",
+          changeName: "Change name",
+          greeting: "Hi, {name}! 👋",
+          form: "New expense",
+          hint: "Enter an amount and choose a category.",
+          amount: "Amount",
+          category: "Category",
+          dateLabel: "Date",
+          transport: "Transport",
+          food: "Food & Cafe",
+          shopping: "Shopping",
+          bills: "Bills & Utilities",
+          entertainment: "Entertainment",
+          health: "Health & Self-Care",
+          study: "Study & Books",
+          other: "Other",
+          add: "Add expense",
+          dailyLimit: "Daily limit",
+          editLimit: "Edit",
+          saveLimit: "Save",
+          spentLabel: "Spent",
+          remainingLabel: "Remaining",
+          moodHappy: "Wallet is cozy & happy! 👑",
+          moodWarn: "Getting close to today's limit ✨",
+          moodOver: "Over today's limit! 😿",
+          recent: "Recent expenses",
+          todayBtn: "Today",
+          allDatesBtn: "All",
+          filterLabel: "Filter by date",
+          empty: "Your expenses will appear here.",
+          emptyFiltered: "No expenses recorded for this date.",
+          totalLabel: "Total spent",
+          countOne: "entry",
+          countMany: "entries",
+          deleteLabel: "Delete entry",
+          note: "Entries, name, language, and daily limit stay saved in this browser.",
+          error: "Enter an amount greater than 0 in whole sums.",
+          success: "Expense added.",
+          currency: "UZS",
+        },
+        uz: {
+          brand: "Cho‘ntak hisobi",
+          title: "Muhim narsaga <br>joy qoldiring.",
+          intro: "Pul qayerga ketayotganini ko‘rishning oson usuli.",
+          welcomeTitle: "Tanishaylik! 🎀",
+          welcomeHint: "Cho‘ntak hisobi siz bilan salomlashishi uchun ismingizni kiriting.",
+          namePlaceholder: "Ismingiz",
+          saveName: "Saqlash",
+          changeName: "Ismni o‘zgartirish",
+          greeting: "Salom, {name}! 👋",
+          form: "Yangi xarajat",
+          hint: "Summani kiriting va toifani tanlang.",
+          amount: "Miqdor",
+          category: "Kategoriya",
+          dateLabel: "Sana",
+          transport: "Transport",
+          food: "Oziq-ovqat va kafe",
+          shopping: "Xaridlar",
+          bills: "To‘lovlar va kommunal",
+          entertainment: "Ko‘ngilochar",
+          health: "Salomatlik va parvarish",
+          study: "O‘qish va kitoblar",
+          other: "Boshqa",
+          add: "Xarajat qo‘shish",
+          dailyLimit: "Kunlik limit",
+          editLimit: "Tahrirlash",
+          saveLimit: "Saqlash",
+          spentLabel: "Sarflandi",
+          remainingLabel: "Qoldi",
+          moodHappy: "Hamyon to‘la — kayfiyat a’lo! 👑",
+          moodWarn: "Kunlik limitga yaqinlashyapsiz ✨",
+          moodOver: "Kunlik limitdan oshib ketdi! 😿",
+          recent: "So‘nggi xarajatlar",
+          todayBtn: "Bugun",
+          allDatesBtn: "Barchasi",
+          filterLabel: "Sana bo‘yicha filtrlash",
+          empty: "Xarajatlaringiz shu yerda ko‘rinadi.",
+          emptyFiltered: "Bu sana uchun xarajatlar topilmadi.",
+          totalLabel: "Jami sarflangan",
+          countOne: "yozuv",
+          countMany: "yozuv",
+          deleteLabel: "Yozuvni o‘chirish",
+          note: "Yozuvlar, ism, til va kunlik limit brauzeringizda saqlanadi.",
+          error: "0 dan katta butun summani kiriting.",
+          success: "Xarajat qo‘shildi.",
+          currency: "so‘m",
+        },
+        ru: {
+          brand: "Карманный учёт",
+          title: "Место для <br>важного.",
+          intro: "Простой способ замечать, куда уходят деньги.",
+          welcomeTitle: "Давайте познакомимся! 🎀",
+          welcomeHint: "Укажите имя, чтобы приложение могло приветствовать вас.",
+          namePlaceholder: "Ваше имя",
+          saveName: "Сохранить",
+          changeName: "Сменить имя",
+          greeting: "Привет, {name}! 👋",
+          form: "Новый расход",
+          hint: "Введите сумму и выберите категорию.",
+          amount: "Сумма",
+          category: "Категория",
+          dateLabel: "Дата",
+          transport: "Транспорт",
+          food: "Еда и кафе",
+          shopping: "Покупки",
+          bills: "Счета и услуги",
+          entertainment: "Развлечения",
+          health: "Здоровье и уход",
+          study: "Учёба и книги",
+          other: "Другое",
+          add: "Добавить расход",
+          dailyLimit: "Дневной лимит",
+          editLimit: "Изменить",
+          saveLimit: "Сохранить",
+          spentLabel: "Потрачено",
+          remainingLabel: "Осталось",
+          moodHappy: "Кошелёк полон — настроение супер! 👑",
+          moodWarn: "Близко к дневному лимиту ✨",
+          moodOver: "Дневной лимит превышен! 😿",
+          recent: "Недавние расходы",
+          todayBtn: "Сегодня",
+          allDatesBtn: "Все",
+          filterLabel: "Фильтр по дате",
+          empty: "Здесь появятся ваши расходы.",
+          emptyFiltered: "За эту дату расходов нет.",
+          totalLabel: "Всего потрачено",
+          countOne: "запись",
+          countMany: "записей",
+          deleteLabel: "Удалить запись",
+          note: "Записи, имя, язык и дневной лимит сохраняются в браузере.",
+          error: "Введите сумму больше 0 целым числом.",
+          success: "Расход добавлен.",
+          currency: "сум",
+        },
+      };
+      const categoryIcons = {
+        transport: "🚌",
+        food: "🍱",
+        shopping: "🛍️",
+        bills: "💡",
+        entertainment: "🎟️",
+        health: "🌷",
+        study: "📚",
+        other: "🎀",
+      };
+      const optionKeyByValue = {
+        Transport: "transport",
+        Food: "food",
+        Shopping: "shopping",
+        "Bills & Utilities": "bills",
+        Entertainment: "entertainment",
+        "Health & Self-Care": "health",
+        "Study & Books": "study",
+        Other: "other",
+      };
+      const todayYMD = () => {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      };
+      const requestedLang = new URLSearchParams(location.search).get("lang");
+      const savedLang = storage.get(STORAGE_KEYS.lang);
+      let lang = Object.hasOwn(copy, requestedLang)
+        ? requestedLang
+        : Object.hasOwn(copy, savedLang)
+          ? savedLang
+          : "en";
+      let userName = (storage.get(STORAGE_KEYS.name) || "").trim();
+      const parsedLimit = Number(storage.get(STORAGE_KEYS.limit));
+      let dailyLimit = Number.isSafeInteger(parsedLimit) && parsedLimit > 0 ? parsedLimit : 100000;
+      let entries = (() => {
+        try {
+          const parsed = JSON.parse(storage.get(STORAGE_KEYS.entries) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      })();
+      let hasError = false;
+      let hasSuccess = false;
+
+      const form = document.querySelector("#expense-form"),
+        amount = document.querySelector("#amount"),
+        amountGroup = document.querySelector("#amount-group"),
+        amountError = document.querySelector("#amount-error"),
+        category = document.querySelector("#category"),
+        pillsWrap = document.querySelector("#category-pills"),
+        expenseDate = document.querySelector("#expense-date"),
+        status = document.querySelector("#status"),
+        list = document.querySelector("#entries"),
+        empty = document.querySelector("#empty"),
+        totalAmountEl = document.querySelector("#total-amount"),
+        entryCountEl = document.querySelector("#entry-count"),
+        welcomeCard = document.querySelector("#welcome-card"),
+        nameInput = document.querySelector("#name-input"),
+        saveNameBtn = document.querySelector("#save-name-btn"),
+        greetingPill = document.querySelector("#greeting-pill"),
+        greetingText = document.querySelector("#greeting-text"),
+        changeNameBtn = document.querySelector("#change-name-btn"),
+        langSwitcher = document.querySelector("#lang-switcher"),
+        mascotAvatar = document.querySelector("#mascot-avatar"),
+        mascotMood = document.querySelector("#mascot-mood"),
+        limitDisplay = document.querySelector("#limit-display"),
+        editLimitBtn = document.querySelector("#edit-limit-btn"),
+        limitEditRow = document.querySelector("#limit-edit-row"),
+        limitInput = document.querySelector("#limit-input"),
+        saveLimitBtn = document.querySelector("#save-limit-btn"),
+        budgetProgress = document.querySelector("#budget-progress"),
+        progressFill = document.querySelector("#progress-fill"),
+        todaySpentEl = document.querySelector("#today-spent"),
+        todayRemainingEl = document.querySelector("#today-remaining"),
+        filterDate = document.querySelector("#filter-date"),
+        filterTodayBtn = document.querySelector("#filter-today-btn"),
+        filterAllBtn = document.querySelector("#filter-all-btn");
+
+      expenseDate.value = todayYMD();
+
+      const t = () => copy[lang];
+      const formatSum = (n) => {
+        const sign = n < 0 ? "−" : "";
+        return (
+          sign +
+          new Intl.NumberFormat("en-US").format(Math.abs(n)).replace(/,/g, " ") +
+          " " +
+          t().currency
+        );
+      };
+      const formatTimestamp = (iso, entryDate) => {
+        const locale = lang === "ru" ? "ru-RU" : lang === "uz" ? "uz-UZ" : "en-US";
+        const d = iso ? new Date(iso) : new Date();
+        if (entryDate && entryDate !== todayYMD()) {
+          const [yy, mm, dd] = entryDate.split("-").map(Number);
+          const custom = new Date(yy, mm - 1, dd, d.getHours(), d.getMinutes());
+          return new Intl.DateTimeFormat(locale, {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }).format(custom);
+        }
+        return new Intl.DateTimeFormat(locale, {
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(d);
+      };
+
+      const renderGreeting = () => {
+        if (userName) {
+          greetingText.textContent = t().greeting.replace("{name}", userName);
+          greetingPill.hidden = false;
+          welcomeCard.hidden = true;
+        } else {
+          greetingPill.hidden = true;
+          welcomeCard.hidden = false;
+        }
+      };
+
+      const syncCategoryPills = () => {
+        pillsWrap.querySelectorAll(".category-pill").forEach((pill) => {
+          const active = pill.dataset.value === category.value;
+          pill.classList.toggle("is-active", active);
+          pill.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      };
+
+      const renderCategoryOptionsAndPills = () => {
+        const currentVal = category.value || "Transport";
+        Array.from(category.options).forEach((opt) => {
+          const key = opt.dataset.text;
+          opt.textContent = categoryIcons[key] + " " + t()[key];
+        });
+        category.value = currentVal;
+        pillsWrap.innerHTML = "";
+        Array.from(category.options).forEach((opt) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "category-pill";
+          pill.dataset.value = opt.value;
+          pill.textContent = opt.textContent;
+          pill.addEventListener("click", () => {
+            category.value = opt.value;
+            syncCategoryPills();
+          });
+          pillsWrap.append(pill);
+        });
+        pillsWrap.setAttribute("aria-label", t().category);
+        syncCategoryPills();
+      };
+
+      const renderBudget = () => {
+        const today = todayYMD();
+        const todaySpent = entries
+          .filter((item) => item.date === today)
+          .reduce((acc, item) => acc + item.amount, 0);
+        const remaining = dailyLimit - todaySpent;
+        const pct = dailyLimit > 0 ? Math.round((todaySpent / dailyLimit) * 100) : 0;
+
+        limitDisplay.textContent = formatSum(dailyLimit);
+        todaySpentEl.textContent = formatSum(todaySpent);
+        todayRemainingEl.textContent = formatSum(remaining);
+        progressFill.style.width = Math.min(100, Math.max(0, pct)) + "%";
+        budgetProgress.setAttribute("aria-valuenow", String(Math.min(100, Math.max(0, pct))));
+        progressFill.classList.remove("is-warn", "is-over");
+
+        if (pct > 100) {
+          mascotAvatar.textContent = "😿";
+          mascotMood.textContent = t().moodOver;
+          progressFill.classList.add("is-over");
+        } else if (pct >= 70) {
+          mascotAvatar.textContent = "✨";
+          mascotMood.textContent = t().moodWarn;
+          progressFill.classList.add("is-warn");
+        } else {
+          mascotAvatar.textContent = "👑";
+          mascotMood.textContent = t().moodHappy;
+        }
+      };
+
+      const renderEntries = () => {
+        const activeFilter = filterDate.value;
+        const visible = activeFilter
+          ? entries.filter((item) => item.date === activeFilter)
+          : entries;
+        filterTodayBtn.classList.toggle("is-active", activeFilter === todayYMD());
+        filterAllBtn.classList.toggle("is-active", !activeFilter);
+
+        list.innerHTML = "";
+        if (visible.length === 0) {
+          empty.hidden = false;
+          empty.textContent = activeFilter ? t().emptyFiltered : t().empty;
+        } else {
+          empty.hidden = true;
+          visible.forEach((item) => {
+            const row = document.createElement("li");
+            row.className = "entry";
+
+            const main = document.createElement("div");
+            main.className = "entry-main";
+
+            const key = optionKeyByValue[item.category] || "other";
+            const label = document.createElement("span");
+            label.className = "entry-label";
+            label.textContent = categoryIcons[key] + " " + t()[key];
+
+            const time = document.createElement("span");
+            time.className = "entry-time";
+            time.textContent = formatTimestamp(item.timestamp, item.date);
+
+            main.append(label, time);
+
+            const right = document.createElement("div");
+            right.className = "entry-right";
+
+            const sum = document.createElement("strong");
+            sum.textContent = formatSum(item.amount);
+
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "delete-btn";
+            del.textContent = "✕";
+            del.setAttribute("aria-label", t().deleteLabel);
+            del.addEventListener("click", () => {
+              entries = entries.filter((e) => e.id !== item.id);
+              storage.set(STORAGE_KEYS.entries, JSON.stringify(entries));
+              renderEntries();
+              renderBudget();
+            });
+
+            right.append(sum, del);
+            row.append(main, right);
+            list.append(row);
+          });
+        }
+
+        const total = visible.reduce((acc, item) => acc + item.amount, 0);
+        totalAmountEl.textContent = formatSum(total);
+        const unit = visible.length === 1 ? t().countOne : t().countMany;
+        entryCountEl.textContent = visible.length + " " + unit;
+      };
+
+      const applyLanguage = () => {
+        document.documentElement.lang = lang;
+        document.title = t().brand;
+        document.querySelectorAll("[data-text]").forEach((el) => {
+          const key = el.dataset.text;
+          if (el.tagName !== "OPTION" && Object.hasOwn(t(), key)) {
+            el.textContent = t()[key];
+          }
+        });
+        document.querySelector("[data-title]").innerHTML = t().title;
+        list.setAttribute("aria-label", t().recent);
+        nameInput.placeholder = t().namePlaceholder;
+        limitInput.placeholder = "100 000";
+        filterDate.setAttribute("aria-label", t().filterLabel);
+
+        langSwitcher.querySelectorAll(".lang-btn").forEach((btn) => {
+          const active = btn.dataset.lang === lang;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        renderCategoryOptionsAndPills();
+        renderGreeting();
+        if (hasError) {
+          amountError.textContent = t().error;
+        }
+        if (hasSuccess) {
+          status.textContent = t().success;
+        }
+        renderEntries();
+        renderBudget();
+      };
+
+      langSwitcher.addEventListener("click", (e) => {
+        const btn = e.target.closest(".lang-btn");
+        if (!btn) return;
+        const nextLang = btn.dataset.lang;
+        if (!Object.hasOwn(copy, nextLang)) return;
+        lang = nextLang;
+        storage.set(STORAGE_KEYS.lang, lang);
+        applyLanguage();
+      });
+
+      const saveUserName = () => {
+        const cleaned = nameInput.value.trim();
+        if (!cleaned) {
+          nameInput.focus();
+          return;
+        }
+        userName = cleaned;
+        storage.set(STORAGE_KEYS.name, userName);
+        renderGreeting();
+      };
+      saveNameBtn.addEventListener("click", saveUserName);
+      nameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveUserName();
+        }
+      });
+      changeNameBtn.addEventListener("click", () => {
+        nameInput.value = userName;
+        welcomeCard.hidden = false;
+        nameInput.focus();
+      });
+
+      editLimitBtn.addEventListener("click", () => {
+        const opening = limitEditRow.hidden;
+        limitEditRow.hidden = !opening;
+        if (opening) {
+          limitInput.value = String(dailyLimit);
+          limitInput.focus();
+        }
+      });
+      const saveLimit = () => {
+        const raw = limitInput.value.trim().replace(/\s+/g, "");
+        if (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)) || Number(raw) <= 0) {
+          limitInput.focus();
+          return;
+        }
+        dailyLimit = Number(raw);
+        storage.set(STORAGE_KEYS.limit, String(dailyLimit));
+        limitEditRow.hidden = true;
+        renderBudget();
+      };
+      saveLimitBtn.addEventListener("click", saveLimit);
+      limitInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveLimit();
+        }
+      });
+
+      filterDate.addEventListener("change", renderEntries);
+      filterTodayBtn.addEventListener("click", () => {
+        filterDate.value = todayYMD();
+        renderEntries();
+      });
+      filterAllBtn.addEventListener("click", () => {
+        filterDate.value = "";
+        renderEntries();
+      });
+
+      category.addEventListener("change", syncCategoryPills);
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = amount.value.trim().replace(/\s+/g, "");
+        if (
+          !/^\d+$/.test(raw) ||
+          !Number.isSafeInteger(Number(raw)) ||
+          Number(raw) <= 0
+        ) {
+          hasError = true;
+          hasSuccess = false;
+          amountGroup.classList.add("form-group--error");
+          amountError.textContent = t().error;
+          amountError.hidden = false;
+          status.textContent = "";
+          status.className = "status-message";
+          amount.setAttribute("aria-invalid", "true");
+          amount.focus();
+          return;
+        }
+        const value = Number(raw);
+        const chosenDate = expenseDate.value || todayYMD();
+        const newEntry = {
+          id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 7),
+          amount: value,
+          category: category.value,
+          date: chosenDate,
+          timestamp: new Date().toISOString(),
+        };
+        entries.unshift(newEntry);
+        storage.set(STORAGE_KEYS.entries, JSON.stringify(entries));
+        if (filterDate.value && filterDate.value !== chosenDate) {
+          filterDate.value = chosenDate;
+        }
+        hasError = false;
+        hasSuccess = true;
+        amountGroup.classList.remove("form-group--error");
+        amountError.textContent = "";
+        amountError.hidden = true;
+        status.textContent = t().success;
+        status.className = "status-message success";
+        amount.removeAttribute("aria-invalid");
+        amount.value = "";
+        renderEntries();
+        renderBudget();
+      });
+
+      applyLanguage();
+    </script>
+  </body>
+</html>
